@@ -85,7 +85,8 @@ uint32_t Button::held_time()
 	{
 		return 0;
 	}
-	return (uint32_t)(millis() - _ignore_start);
+	_held_time = (uint32_t)(millis() - _ignore_start);
+	return _held_time;
 }
 
 // is the button currently pressed and has it been held for at least duration_ms.
