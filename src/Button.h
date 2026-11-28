@@ -17,10 +17,10 @@ class Button
 	bool toggled();
 	bool pressed();
 	bool released();
+	uint32_t released_after();
 	bool pressed_for(uint32_t duration_ms);
 	uint32_t held_time();
 	bool has_changed();
-
 	const static bool PRESSED = LOW;
 	const static bool RELEASED = HIGH;
 

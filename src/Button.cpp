@@ -74,6 +74,17 @@ bool Button::released()
 	return (read() == RELEASED && has_changed());
 }
 
+// how long was the button held before release, alternate to Button::released()
+uint32_t Button::released_after() {
+	if (released()) {
+		uint32_t _held_time_buffer = _held_time;
+		_held_time = 0;
+
+		return _held_time_buffer;
+	}
+	return 0;
+}
+
 // how long (ms) the button has been continuously in its current pressed state,
 // or 0 if it is not currently pressed. _ignore_start holds the time of the last
 // accepted transition, so while pressed it doubles as the press timestamp.
