@@ -9,7 +9,8 @@
 #include <stdint.h>
 
 Button::Button(uint8_t pin, uint16_t debounce_ms)
-    : _ignore_start(0), _delay(debounce_ms), _pin(pin), _state(HIGH), _has_changed(false)
+    : _ignore_start(0), _delay(debounce_ms), _last_held_time(0), _pin(pin), _state(HIGH),
+      _has_changed(false)
 {
 }
 
@@ -36,7 +37,19 @@ bool Button::read()
 	// pin has changed
 	else if (digitalRead(_pin) != _state)
 	{
-		_ignore_start = millis();
+		uint32_t now = millis();
+
+		// on release, record how long the press lasted. _ignore_start still holds
+		// the time the press was accepted, so take this before overwriting it.
+		// Saturates at 0xFFFF rather than wrapping, so a very long hold never
+		// reads as a short one.
+		if (_state == PRESSED)
+		{
+			uint32_t held = (uint32_t)(now - _ignore_start);
+			_last_held_time = held > 0xFFFF ? 0xFFFF : (uint16_t)held;
+		}
+
+		_ignore_start = now;
 		_state = !_state;
 		_has_changed = true;
 	}
@@ -94,4 +107,17 @@ uint32_t Button::held_time()
 bool Button::pressed_for(uint32_t duration_ms)
 {
 	return (read() == PRESSED && held_time() >= duration_ms);
+}
+
+// how long (ms) the button was held for during its most recent completed press,
+// or 0 if it has never been released. Recorded by read() at the moment the
+// release is accepted, so it is exact regardless of how often the sketch polls,
+// and it does not consume the release edge: check released() (or toggled())
+// first, then read this whenever convenient. It keeps the previous press's value
+// while the button is held again, until that press is released. Saturates at
+// 65535 ms (~65 s); use held_time() while the button is down for longer holds.
+uint32_t Button::last_held_time()
+{
+	read();
+	return _last_held_time;
 }
