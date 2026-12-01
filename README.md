@@ -113,6 +113,21 @@ Returns true while the button has been held down continuously for at least `dura
 **uint32_t held_time()**
 Returns how many milliseconds the button has been continuously pressed for, or `0` if it isn't currently pressed. Handy if you want to react to the length of a hold rather than a fixed threshold.
 
+**uint32_t last_held_time()**
+Returns how many milliseconds the button was held down for during its most recent press, once that press has been released, or `0` if it has never been released. Use it after `released()` to tell a short tap from a long press when the button comes back up:
+
+```c++
+if (button.released()) {
+    if (button.last_held_time() >= 1000) {
+        // long press
+    } else {
+        // short tap
+    }
+}
+```
+
+It doesn't consume the release, so it works alongside `released()` and `toggled()`, and you can read it any time until the next release. It's capped at 65535ms (about 65 seconds) to save RAM; for longer holds, use `held_time()` while the button is still down.
+
 **bool toggled()**
 Returns true whenever the button is pressed or released, i.e., its position is toggled. To find out what the position actually is, you can use the `read()` function.
 
